@@ -4,20 +4,26 @@
 <div class="container py-4">
     <div class="row justify-content-center">
         <div class="col-md-9">
-            <div class="card shadow-sm border-0">
-                <div class="card-header bg-primary text-white font-weight-bold">
-                    <h5 class="mb-0">Form Transaksi Peminjaman Buku</h5>
+            <div class="card shadow-sm border-0 overflow-hidden">
+                <div class="card-header text-white py-3 d-flex align-items-center gap-2"
+                     style="background: linear-gradient(135deg, #111E36, #1F3E6E);">
+                    <i class="bi bi-journal-arrow-up fs-5"></i>
+                    <h5 class="mb-0 fw-bold">Form Transaksi Peminjaman Buku</h5>
                 </div>
-                <div class="card-body">
+                <div class="card-body p-4 bg-white">
 
                     <form action="{{ route('peminjaman.store') }}" method="POST" id="form-peminjaman">
                         @csrf
 
                         {{-- Pilih Mahasiswa --}}
                         <div class="mb-4 position-relative">
-                            <label for="search-mahasiswa" class="form-label fw-bold">Pilih Mahasiswa Peminjam</label>
+                            <label for="search-mahasiswa" class="form-label fw-bold" style="color: #111E36;">
+                                Pilih Mahasiswa Peminjam <span style="color: #9B1C1C;">*</span>
+                            </label>
                             <div class="input-group mb-1">
-                                <span class="input-group-text"><i class="bi bi-search"></i></span>
+                                <span class="input-group-text bg-white" style="color: #5E6D82;">
+                                    <i class="bi bi-search"></i>
+                                </span>
                                 <input type="search" id="search-mahasiswa" class="form-control @error('nim') is-invalid @enderror" placeholder="Ketik nama anggota atau NIM..." autocomplete="off" required>
                             </div>
                             <input type="hidden" name="nim" id="nim" value="{{ old('nim') }}">
@@ -27,13 +33,15 @@
                             @enderror
                         </div>
 
-                        <hr class="my-4">
+                        <hr class="my-4" style="border-color: rgba(94, 109, 130, 0.25);">
 
                         {{-- Section Dynamic Multiple Buku --}}
                         <div class="d-flex justify-content-between align-items-center mb-3">
-                            <h6 class="fw-bold mb-0">Daftar Buku Yang Dipinjam</h6>
-                            <button type="button" class="btn btn-sm btn-success" id="btn-tambah-buku">
-                                + Tambah Buku
+                            <h6 class="fw-bold mb-0" style="color: #111E36;">
+                                <i class="bi bi-bookmarks me-1" style="color: #1F3E6E;"></i>Daftar Buku Yang Dipinjam
+                            </h6>
+                            <button type="button" class="btn btn-sm text-white fw-semibold px-3" id="btn-tambah-buku" style="background-color: #156B66;">
+                                <i class="bi bi-plus-lg me-1"></i> Tambah Buku
                             </button>
                         </div>
 
@@ -46,7 +54,9 @@
                                 <div class="row g-2 mb-3 item-buku align-items-start">
                                     <div class="col-md-7 position-relative">
                                         <div class="input-group">
-                                            <span class="input-group-text"><i class="bi bi-book"></i></span>
+                                            <span class="input-group-text bg-white" style="color: #5E6D82;">
+                                                <i class="bi bi-book"></i>
+                                            </span>
                                             <input type="search"
                                                    class="form-control search-buku @error("buku.$i.kode_buku") is-invalid @enderror"
                                                    placeholder="Ketik judul atau kode buku..."
@@ -77,7 +87,7 @@
                                     </div>
 
                                     <div class="col-md-2 text-end">
-                                        <button type="button" class="btn btn-outline-danger w-100 btn-hapus-buku" {{ count($oldBuku) === 1 ? 'disabled' : '' }}>
+                                        <button type="button" class="btn w-100 text-white btn-hapus-buku" style="background-color: #9B1C1C;" {{ count($oldBuku) === 1 ? 'disabled' : '' }}>
                                             Hapus
                                         </button>
                                     </div>
@@ -86,9 +96,13 @@
                         </div>
 
                         {{-- Action Buttons --}}
-                        <div class="d-flex justify-content-between mt-4">
-                            <a href="{{ route('peminjaman.index') }}" class="btn btn-secondary">Batal</a>
-                            <button type="submit" class="btn btn-primary px-4">Simpan Peminjaman</button>
+                        <div class="d-flex justify-content-between pt-3 border-top mt-4 form-actions">
+                            <a href="{{ route('peminjaman.index') }}" class="btn px-4 text-white" style="background-color: #5E6D82;">
+                                <i class="bi bi-arrow-left me-1"></i> Batal
+                            </a>
+                            <button type="submit" class="btn px-4 fw-semibold text-white" style="background-color: #1F3E6E;">
+                                <i class="bi bi-check-lg me-1"></i> Simpan Peminjaman
+                            </button>
                         </div>
                     </form>
                 </div>
@@ -209,7 +223,8 @@
 
                 if (filtered.length === 0) {
                     const emptyItem = document.createElement('div');
-                    emptyItem.className = 'list-group-item text-muted small';
+                    emptyItem.className = 'list-group-item small';
+                    emptyItem.style.color = '#5E6D82';
                     emptyItem.textContent = 'Buku tidak ditemukan...';
                     resultsBox.appendChild(emptyItem);
                     return;
@@ -228,12 +243,18 @@
                         btn.classList.add('text-muted', 'bg-light');
                     }
 
+                    const badgeStyle = isOutOfStock
+                        ? 'background-color: #9B1C1C; color: #FFFFFF;'
+                        : (isAlreadySelected
+                            ? 'background-color: #5E6D82; color: #FFFFFF;'
+                            : 'background-color: #156B66; color: #FFFFFF;');
+
                     btn.innerHTML = `
                         <span>
-                            <strong>[${book.kode_buku}]</strong> ${book.judul}
-                            <small class="text-muted d-block">${book.pengarang}</small>
+                            <strong style="color: #111E36;">[${book.kode_buku}]</strong> ${book.judul}
+                            <small class="d-block" style="color: #5E6D82;">${book.pengarang}</small>
                         </span>
-                        <span class="badge ${isOutOfStock ? 'bg-danger' : (isAlreadySelected ? 'bg-secondary' : 'bg-info text-dark')}">
+                        <span class="badge px-2 py-1" style="${badgeStyle}">
                             ${isOutOfStock ? 'Stok Habis' : (isAlreadySelected ? 'Sudah Dipilih' : 'Stok: ' + book.stok)}
                         </span>
                     `;
@@ -267,7 +288,7 @@
             rowBaru.innerHTML = `
                 <div class="col-md-7 position-relative">
                     <div class="input-group">
-                        <span class="input-group-text"><i class="bi bi-book"></i></span>
+                        <span class="input-group-text bg-white" style="color: #5E6D82;"><i class="bi bi-book"></i></span>
                         <input type="search"
                                class="form-control search-buku"
                                placeholder="Ketik judul atau kode buku..."
@@ -281,7 +302,7 @@
                     <input type="number" name="buku[${index}][jumlah]" class="form-control input-jumlah" placeholder="Jumlah" value="1" min="1" required>
                 </div>
                 <div class="col-md-2 text-end">
-                    <button type="button" class="btn btn-outline-danger w-100 btn-hapus-buku">Hapus</button>
+                    <button type="button" class="btn w-100 text-white btn-hapus-buku" style="background-color: #9B1C1C;">Hapus</button>
                 </div>
             `;
             wrapper.appendChild(rowBaru);

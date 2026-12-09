@@ -3,15 +3,20 @@
 @section('content')
 <div class="row mb-4">
     <div class="col-md-12">
-        <h4 class="fw-bold mb-0">Form Pengembalian Buku</h4>
-        <p class="text-muted small">ID Transaksi Peminjaman: <code>#{{ $peminjaman->id_peminjaman }}</code></p>
+        <h4 class="fw-bold mb-1" style="color: #111E36;">Form Pengembalian Buku</h4>
+        <p class="small mb-0" style="color: #5E6D82;">
+            ID Transaksi Peminjaman: 
+            <span class="badge px-2 py-1" style="background-color: rgba(31, 62, 110, 0.1); color: #1F3E6E; font-family: monospace;">
+                #{{ $peminjaman->id_peminjaman }}
+            </span>
+        </p>
     </div>
 </div>
 
 @if ($errors->any())
-    <div class="alert alert-danger shadow-sm">
-        <strong>Gagal memproses pengembalian:</strong>
-        <ul class="mb-0 mt-1">
+    <div class="alert shadow-sm border-0 text-white" style="background-color: #9B1C1C;">
+        <strong><i class="bi bi-exclamation-triangle-fill me-1"></i> Gagal memproses pengembalian:</strong>
+        <ul class="mb-0 mt-1 small">
             @foreach ($errors->all() as $error)
                 <li>{{ $error }}</li>
             @endforeach
@@ -26,64 +31,66 @@
     <div class="row">
         <!-- INFORMASI PEMINJAMAN & TANGGAL -->
         <div class="col-md-5 mb-4">
-            <div class="card border-0 shadow-sm h-100">
-                <div class="card-header bg-primary text-white font-weight-bold">
-                    <i class="bi bi-info-circle me-1"></i> Informasi Peminjaman
+            <div class="card border-0 shadow-sm h-100 overflow-hidden">
+                <div class="card-header text-white fw-bold py-3 d-flex align-items-center gap-2"
+                     style="background: linear-gradient(135deg, #111E36, #1F3E6E);">
+                    <i class="bi bi-info-circle fs-5"></i>
+                    <span>Informasi Peminjaman</span>
                 </div>
-                <div class="card-body">
+                <div class="card-body p-4 bg-white">
                     <table class="table table-borderless table-sm mb-3">
                         <tr>
-                            <td class="text-muted" width="40%">Mahasiswa</td>
-                            <th width="60%">: {{ $peminjaman->mahasiswa->nama ?? '-' }} ({{ $peminjaman->nim }})</th>
+                            <td style="color: #5E6D82;" width="40%">Mahasiswa</td>
+                            <th style="color: #111E36;" width="60%">: {{ $peminjaman->mahasiswa->nama ?? '-' }} ({{ $peminjaman->nim }})</th>
                         </tr>
                         <tr>
-                            <td class="text-muted">Tgl Pinjam</td>
-                            <th>: {{ \Carbon\Carbon::parse($peminjaman->tgl_pinjam)->format('d/m/Y') }}</th>
+                            <td style="color: #5E6D82;">Tgl Pinjam</td>
+                            <th style="color: #111E36;">: {{ \Carbon\Carbon::parse($peminjaman->tgl_pinjam)->format('d/m/Y') }}</th>
                         </tr>
                         <tr>
-                            <td class="text-muted">Tgl Tenggat</td>
-                            <th>: <span id="text-tgl-tenggat" data-tenggat="{{ $peminjaman->tgl_tenggat }}">{{ \Carbon\Carbon::parse($peminjaman->tgl_tenggat)->format('d/m/Y') }}</span></th>
+                            <td style="color: #5E6D82;">Tgl Tenggat</td>
+                            <th style="color: #111E36;">: <span id="text-tgl-tenggat" data-tenggat="{{ $peminjaman->tgl_tenggat }}">{{ \Carbon\Carbon::parse($peminjaman->tgl_tenggat)->format('d/m/Y') }}</span></th>
                         </tr>
                     </table>
 
-                    <hr>
+                    <hr style="border-color: rgba(94, 109, 130, 0.25);">
 
                     <!-- INPUT TANGGAL KEMBALI -->
                     <div class="mb-3">
-                        <label for="tgl_kembali" class="form-label fw-bold">Tanggal Pengembalian</label>
+                        <label for="tgl_kembali" class="form-label fw-bold" style="color: #111E36;">Tanggal Pengembalian</label>
                         <input type="date" name="tgl_kembali" id="tgl_kembali" class="form-control" value="{{ old('tgl_kembali', date('Y-m-d')) }}" required>
                     </div>
 
                     <!-- RINGKASAN CALCULATOR DENDA -->
-                    <div class="card bg-light border-0 p-3 mt-3">
-                        <h6 class="fw-bold text-dark border-bottom pb-2 mb-3">Ringkasan Denda</h6>
+                    <div class="card border-0 p-3 mt-3" style="background-color: #F8FAFC; border: 1px solid rgba(17, 30, 54, 0.08) !important;">
+                        <h6 class="fw-bold border-bottom pb-2 mb-3" style="color: #111E36;">Ringkasan Denda</h6>
                         
                         <div class="d-flex justify-content-between mb-2">
-                            <span>Status Pengembalian:</span>
-                            <span id="badge-status-terlambat" class="badge bg-success">Tepat Waktu</span>
+                            <span style="color: #5E6D82;">Status Pengembalian:</span>
+                            <span id="badge-status-terlambat" class="badge px-2 py-1" style="background-color: #156B66; color: #FFFFFF;">Tepat Waktu</span>
                         </div>
                         <div class="d-flex justify-content-between mb-2">
-                            <span>Buku Dipilih:</span>
-                            <span class="fw-bold"><span id="text-jumlah-dipilih">0</span> Buku</span>
+                            <span style="color: #5E6D82;">Buku Dipilih:</span>
+                            <span class="fw-bold" style="color: #111E36;"><span id="text-jumlah-dipilih">0</span> Buku</span>
                         </div>
                         <div class="d-flex justify-content-between mb-2">
-                            <span>Terlambat:</span>
-                            <span class="fw-bold"><span id="text-hari-terlambat">0</span> Hari</span>
+                            <span style="color: #5E6D82;">Terlambat:</span>
+                            <span class="fw-bold" style="color: #111E36;"><span id="text-hari-terlambat">0</span> Hari</span>
                         </div>
                         <div class="d-flex justify-content-between mb-2">
-                            <span>Denda Telat (Rp 1.000/hari):</span>
-                            <span class="fw-bold text-danger">Rp <span id="text-denda-telat">0</span></span>
+                            <span style="color: #5E6D82;">Denda Telat (Rp 1.000/hari):</span>
+                            <span class="fw-bold" style="color: #9B1C1C;">Rp <span id="text-denda-telat">0</span></span>
                         </div>
                         <div class="d-flex justify-content-between mb-2">
-                            <span>Denda Fisik / Hilang:</span>
-                            <span class="fw-bold text-danger">Rp <span id="text-denda-fisik">0</span></span>
+                            <span style="color: #5E6D82;">Denda Fisik / Hilang:</span>
+                            <span class="fw-bold" style="color: #9B1C1C;">Rp <span id="text-denda-fisik">0</span></span>
                         </div>
 
-                        <hr class="my-2">
+                        <hr class="my-2" style="border-color: rgba(94, 109, 130, 0.25);">
 
                         <div class="d-flex justify-content-between align-items-center">
-                            <span class="fw-bold">TOTAL DENDA:</span>
-                            <h5 class="fw-bold text-danger mb-0">Rp <span id="text-total-denda">0</span></h5>
+                            <span class="fw-bold" style="color: #111E36;">TOTAL DENDA:</span>
+                            <h5 class="fw-bold mb-0" style="color: #9B1C1C;">Rp <span id="text-total-denda">0</span></h5>
                         </div>
                     </div>
                 </div>
@@ -92,15 +99,16 @@
 
         <!-- DAFTAR BUKU & PEMILIHAN KONDISI -->
         <div class="col-md-7 mb-4">
-            <div class="card border-0 shadow-sm h-100">
-                <div class="card-header bg-dark text-white fw-bold d-flex justify-content-between align-items-center">
+            <div class="card border-0 shadow-sm h-100 overflow-hidden">
+                <div class="card-header text-white fw-bold py-3 d-flex justify-content-between align-items-center"
+                     style="background-color: #111E36;">
                     <span><i class="bi bi-book me-1"></i> Pilih Buku yang Dikembalikan</span>
                     <div class="form-check form-check-inline mb-0">
                         <input class="form-check-input" type="checkbox" id="check-semua-buku" checked>
                         <label class="form-check-label small fw-normal text-white" for="check-semua-buku">Pilih Semua</label>
                     </div>
                 </div>
-                <div class="card-body p-3">
+                <div class="card-body p-4 bg-white">
                     @php
                         // Ambil hanya buku yang belum dikembalikan
                         $bukuBelumKembali = $peminjaman->detailPeminjaman->filter(function ($detail) use ($kodeBukuSudahKembali) {
@@ -122,11 +130,11 @@
                                            data-index="{{ $index }}"
                                            checked>
                                     <label class="form-check-label" for="check-buku-{{ $index }}">
-                                        <h6 class="fw-bold mb-1">{{ $detail->buku->judul }}</h6>
-                                        <small class="text-muted">
-                                            Kode: <code>{{ $detail->kode_buku }}</code> | 
-                                            Jumlah: <strong>{{ $detail->jumlah }}</strong> | 
-                                            Harga: <strong>Rp {{ number_format($detail->buku->harga, 0, ',', '.') }}</strong>
+                                        <h6 class="fw-bold mb-1" style="color: #111E36;">{{ $detail->buku->judul }}</h6>
+                                        <small style="color: #5E6D82;">
+                                            Kode: <span class="badge px-2" style="background-color: rgba(31, 62, 110, 0.1); color: #1F3E6E; font-family: monospace;">{{ $detail->kode_buku }}</span> | 
+                                            Jumlah: <strong style="color: #111E36;">{{ $detail->jumlah }}</strong> | 
+                                            Harga: <strong style="color: #111E36;">Rp {{ number_format($detail->buku->harga, 0, ',', '.') }}</strong>
                                         </small>
                                     </label>
                                 </div>
@@ -134,7 +142,7 @@
 
                             <div class="row g-2 align-items-center mt-2 panel-input-kondisi" id="panel-kondisi-{{ $index }}">
                                 <div class="col-md-6">
-                                    <label class="form-label small text-muted mb-1">Kondisi Buku</label>
+                                    <label class="form-label small mb-1" style="color: #5E6D82;">Kondisi Buku</label>
                                     <select name="items[{{ $index }}][kondisi]" class="form-select form-select-sm select-kondisi" data-index="{{ $index }}" required>
                                         <option value="Baik" {{ old("items.$index.kondisi", 'Baik') === 'Baik' ? 'selected' : '' }}>Baik</option>
                                         <option value="Rusak Ringan" {{ old("items.$index.kondisi") === 'Rusak Ringan' ? 'selected' : '' }}>Rusak Ringan</option>
@@ -143,7 +151,7 @@
                                     </select>
                                 </div>
                                 <div class="col-md-6">
-                                    <label class="form-label small text-muted mb-1">Denda Fisik (Rp)</label>
+                                    <label class="form-label small mb-1" style="color: #5E6D82;">Denda Fisik (Rp)</label>
                                     <input type="number" name="items[{{ $index }}][denda_fisik]" id="denda-fisik-{{ $index }}" class="form-control form-control-sm input-denda-fisik" value="{{ old("items.$index.denda_fisik", 0) }}" min="0" data-index="{{ $index }}" required>
                                 </div>
                                 <div class="col-md-12 mt-2">
@@ -153,9 +161,11 @@
                         </div>
                     @endforeach
 
-                    <div class="text-end mt-4">
-                        <a href="{{ route('peminjaman.index') }}" class="btn btn-secondary me-2">Batal</a>
-                        <button type="submit" class="btn btn-success px-4" id="btn-submit-pengembalian">
+                    <div class="d-flex justify-content-end gap-2 pt-3 border-top mt-4">
+                        <a href="{{ route('peminjaman.index') }}" class="btn px-4 text-white" style="background-color: #5E6D82;">
+                            <i class="bi bi-arrow-left me-1"></i> Batal
+                        </a>
+                        <button type="submit" class="btn px-4 fw-semibold text-white" id="btn-submit-pengembalian" style="background-color: #156B66;">
                             <i class="bi bi-check-circle me-1"></i> Proses Pengembalian
                         </button>
                     </div>
@@ -167,7 +177,7 @@
 
 @php
     $hargaBukuData = [];
-    foreach ($peminjaman->detailPeminjaman as $index => $detail) {
+    foreach ($bukuBelumKembali as $index => $detail) {
         $hargaBukuData[(string) $index] = $detail->buku->harga ?? 0;
     }
 @endphp
@@ -212,7 +222,7 @@ document.addEventListener('DOMContentLoaded', function () {
         }
 
         if (card) {
-            card.classList.toggle('border-primary', checkbox.checked);
+            card.style.borderColor = checkbox.checked ? '#1F3E6E' : '#DEE2E6';
         }
     }
 
@@ -248,12 +258,16 @@ document.addEventListener('DOMContentLoaded', function () {
         const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
 
         if (diffDays > 0) {
-            badgeStatus.className = 'badge bg-danger';
+            badgeStatus.className = 'badge px-2 py-1';
+            badgeStatus.style.backgroundColor = '#9B1C1C';
+            badgeStatus.style.color = '#FFFFFF';
             badgeStatus.textContent = 'Terlambat';
             textHariTerlambat.textContent = diffDays;
             dendaTelat = diffDays * 1000;
         } else {
-            badgeStatus.className = 'badge bg-success';
+            badgeStatus.className = 'badge px-2 py-1';
+            badgeStatus.style.backgroundColor = '#156B66';
+            badgeStatus.style.color = '#FFFFFF';
             badgeStatus.textContent = 'Tepat Waktu';
             textHariTerlambat.textContent = 0;
             dendaTelat = 0;
@@ -320,10 +334,3 @@ document.addEventListener('DOMContentLoaded', function () {
 });
 </script>
 @endsection
-
-@php
-    $hargaBukuData = [];
-    foreach ($bukuBelumKembali as $index => $detail) {
-        $hargaBukuData[(string) $index] = $detail->buku->harga ?? 0;
-    }
-@endphp

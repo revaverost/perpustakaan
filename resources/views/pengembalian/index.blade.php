@@ -3,80 +3,124 @@
 @section('content')
 <div class="row mb-4 align-items-center">
     <div class="col-md-6">
-        <h4 class="fw-bold mb-0">Riwayat Pengembalian Buku</h4>
-        <p class="text-muted small mb-0">Catatan pengembalian buku dan status keterlambatan</p>
+        <h4 class="fw-bold mb-1" style="color: #111E36;">Riwayat Pengembalian Buku</h4>
+        <p class="small mb-0" style="color: #5E6D82;">Catatan pengembalian buku dan status keterlambatan</p>
     </div>
-    <div class="col-md-6 text-md-end mt-2 mt-md-0">
-        <div class="btn-group me-2">
-            <a href="{{ route('pengembalian.export.pdf', request()->query()) }}" class="btn btn-outline-danger shadow-sm"><i class="bi bi-file-earmark-pdf me-1"></i> Export PDF</a>
-            <a href="{{ route('pengembalian.export.csv', request()->query()) }}" class="btn btn-outline-success shadow-sm"><i class="bi bi-file-earmark-spreadsheet me-1"></i> Export CSV</a>
-        </div>
+    <div class="col-md-6 text-md-end mt-3 mt-md-0 d-flex flex-wrap justify-content-md-end align-items-center gap-2">
+        <a href="{{ route('pengembalian.export.pdf', request()->query()) }}" class="btn btn-sm text-white shadow-sm px-3" style="background-color: #9B1C1C;">
+            <i class="bi bi-file-earmark-pdf me-1"></i> Export PDF
+        </a>
+        <a href="{{ route('pengembalian.export.csv', request()->query()) }}" class="btn btn-sm text-white shadow-sm px-3" style="background-color: #156B66;">
+            <i class="bi bi-file-earmark-spreadsheet me-1"></i> Export CSV
+        </a>
     </div>
 </div>
 
-<div class="card border-0 shadow-sm">
-    <div class="card-body p-0">
+<div class="card border-0 shadow-sm overflow-hidden" style="border-top: 3px solid #156B66 !important;">
+    <div class="card-body p-0 bg-white">
         <div class="table-responsive">
             <table class="table table-hover align-middle mb-0">
-                <thead class="table-light">
+                <thead style="background-color: #111E36; color: #FFFFFF;">
                     <tr>
-                        <th class="ps-3">ID Kembali</th>
-                        <th>ID Pinjam</th>
-                        <th>Peminjam</th>
-                        <th>Tgl Kembali</th>
-                        <th>Keterlambatan</th>
-                        <th>Kondisi Fisik</th>
-                        <th>Penerima (Petugas)</th>
-                        <th class="text-end pe-3">Denda Keterlambatan/Fisik</th>
+                        <th class="ps-3 py-3">ID Kembali</th>
+                        <th class="py-3">ID Pinjam</th>
+                        <th class="py-3">Peminjam</th>
+                        <th class="py-3">Tgl Kembali</th>
+                        <th class="py-3">Keterlambatan</th>
+                        <th class="py-3">Kondisi Fisik</th>
+                        <th class="py-3">Penerima (Petugas)</th>
+                        <th class="text-end py-3 {{ Auth::user()->role === 'Admin' ? 'pe-3' : '' }}">Denda Keterlambatan/Fisik</th>
+                        @if(Auth::user()->role !== 'Admin')
+                            <th class="text-center pe-3 py-3">Aksi</th>
+                        @endif
                     </tr>
                 </thead>
                 <tbody>
                     @forelse($pengembalian as $k)
                         <tr>
-                            <td class="ps-3 fw-bold">#{{ $k->id_pengembalian }}</td>
-                            <td>
-                                <span class="badge bg-light text-dark border">#{{ $k->id_peminjaman }}</span>
+                            <td class="ps-3 fw-bold">
+                                <span class="badge px-2 py-1" style="background-color: rgba(21, 107, 102, 0.12); color: #156B66; font-family: monospace; font-size: 0.85rem;">
+                                    #{{ $k->id_pengembalian }}
+                                </span>
                             </td>
                             <td>
-                                <div class="fw-bold">{{ $k->peminjaman->mahasiswa->nama ?? '-' }}</div>
-                                <div class="text-muted small">NIM: {{ $k->peminjaman->nim ?? '-' }}</div>
+                                <span class="badge px-2 py-1" style="background-color: rgba(31, 62, 110, 0.1); color: #1F3E6E; font-family: monospace; font-size: 0.85rem;">
+                                    #{{ $k->id_peminjaman }}
+                                </span>
                             </td>
-                            <td>{{ \Carbon\Carbon::parse($k->tgl_kembali)->format('d/m/Y') }}</td>
+                            <td>
+                                <div class="fw-bold" style="color: #111E36;">{{ $k->peminjaman->mahasiswa->nama ?? '-' }}</div>
+                                <div class="small" style="color: #5E6D82;">NIM: {{ $k->peminjaman->nim ?? '-' }}</div>
+                            </td>
+                            <td style="color: #5E6D82;">{{ \Carbon\Carbon::parse($k->tgl_kembali)->format('d/m/Y') }}</td>
                             <td>
                                 @if($k->terlambat_hari > 0)
-                                    <span class="badge bg-danger">Telat {{ $k->terlambat_hari }} Hari</span>
+                                    <span class="badge px-2 py-1" style="background-color: #9B1C1C; color: #FFFFFF;">
+                                        Telat {{ $k->terlambat_hari }} Hari
+                                    </span>
                                 @else
-                                    <span class="badge bg-success">Tepat Waktu</span>
+                                    <span class="badge px-2 py-1" style="background-color: #156B66; color: #FFFFFF;">
+                                        Tepat Waktu
+                                    </span>
                                 @endif
                             </td>
                             <td>
-                                <ul class="list-unstyled mb-0 small">
-                                        <code>[{{ $k->kode_buku }}]</code> {{ $k->buku->judul ?? '' }}:
-                                        <span class="badge {{ $k->kondisi === 'Baik' ? 'bg-info text-dark' : 'bg-warning text-dark' }}">
+                                <div class="small">
+                                    <span class="badge px-2 py-1 me-1" style="background-color: rgba(31, 62, 110, 0.1); color: #1F3E6E; font-family: monospace;">
+                                        {{ $k->kode_buku }}
+                                    </span>
+                                    <span style="color: #111E36;">{{ $k->buku->judul ?? '' }}:</span>
+                                    @if($k->kondisi === 'Baik')
+                                        <span class="badge ms-1 px-2 py-1" style="background-color: #1F3E6E; color: #FFFFFF;">
                                             {{ $k->kondisi }}
                                         </span>
-                                </ul>
+                                    @else
+                                        <span class="badge ms-1 px-2 py-1" style="background-color: #C97009; color: #FFFFFF;">
+                                            {{ $k->kondisi }}
+                                        </span>
+                                    @endif
+                                </div>
                             </td>
                             <td>
-                                <small class="text-muted">{{ $k->user->nama ?? $k->nip }}</small>
+                                <small style="color: #5E6D82;">{{ $k->user->nama ?? $k->nip }}</small>
                             </td>
-                            <td class="text-end pe-3">
+                            <td class="text-end {{ Auth::user()->role === 'Admin' ? 'pe-3' : '' }}">
                                 @if($k->denda)
-                                    <div class="fw-bold text-danger">
+                                    <div class="fw-bold" style="color: #9B1C1C;">
                                         Rp {{ number_format($k->denda->jumlah_denda, 0, ',', '.') }}
                                     </div>
-                                    <a href="{{ route('denda.show', $k->denda->id_denda) }}" class="badge text-decoration-none {{ $k->denda->status_bayar === 'Lunas' ? 'bg-success' : 'bg-outline-danger border border-danger text-danger' }}">
-                                        {{ $k->denda->status_bayar }}
-                                    </a>
+                                    @if(Auth::user()->role !== 'Admin')
+                                        <a href="{{ route('denda.show', $k->denda->id_denda) }}"
+                                           class="badge text-decoration-none px-2 py-1 mt-1"
+                                           style="{{ $k->denda->status_bayar === 'Lunas' ? 'background-color: #156B66; color: #FFFFFF;' : 'background-color: rgba(155, 28, 28, 0.1); border: 1px solid #9B1C1C; color: #9B1C1C;' }}">
+                                            {{ $k->denda->status_bayar }}
+                                        </a>
+                                    @else
+                                        <span class="badge px-2 py-1 mt-1"
+                                              style="{{ $k->denda->status_bayar === 'Lunas' ? 'background-color: #156B66; color: #FFFFFF;' : 'background-color: rgba(155, 28, 28, 0.1); border: 1px solid #9B1C1C; color: #9B1C1C;' }}">
+                                            {{ $k->denda->status_bayar }}
+                                        </span>
+                                    @endif
                                 @else
-                                    <span class="text-muted small">-</span>
+                                    <span class="small" style="color: #5E6D82;">-</span>
                                 @endif
                             </td>
+                            @if(Auth::user()->role !== 'Admin')
+                                <td class="text-center pe-3">
+                                    <form action="{{ route('pengembalian.destroy', $k->id_pengembalian) }}" method="POST" class="d-inline form-hapus" data-pesan="Hapus riwayat pengembalian #{{ $k->id_pengembalian }}? Buku akan dikembalikan ke daftar Peminjaman aktif." data-aksi="Hapus">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="btn btn-sm text-white px-2" style="background-color: #9B1C1C;" title="Batalkan & Kembalikan ke Peminjaman">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </form>
+                                </td>
+                            @endif
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="8" class="text-center py-4 text-muted">
-                                <i class="bi bi-inbox fs-2 d-block mb-2"></i>
+                            <td colspan="{{ Auth::user()->role !== 'Admin' ? 9 : 8 }}" class="text-center py-4" style="color: #5E6D82;">
+                                <i class="bi bi-inbox fs-2 d-block mb-2" style="color: #5E6D82;"></i>
                                 Belum ada catatan pengembalian buku.
                             </td>
                         </tr>
@@ -86,7 +130,7 @@
         </div>
     </div>
     @if($pengembalian->hasPages())
-        <div class="card-footer bg-white border-0 py-3">
+        <div class="card-footer bg-white border-top py-3">
             {{ $pengembalian->links('pagination::bootstrap-5') }}
         </div>
     @endif

@@ -1,0 +1,140 @@
+/* =========================================================
+   TEMA KUSTOM SIPERPUS (Bootstrap 5 Override)
+   ========================================================= */
+:root {
+    --sp-dark-navy:   #111E36;
+    --sp-primary:     #1F3E6E;
+    --sp-primary-hov: #172F54;
+    --sp-teal:        #156B66;
+    --sp-teal-hov:    #0F524E;
+    --sp-slate:       #5E6D82;
+    --sp-slate-hov:   #4A5668;
+    --sp-amber:       #C97009;
+    --sp-amber-hov:   #A65B06;
+    --sp-danger:      #9B1C1C; /* Merah gelap untuk aksi negatif */
+    --sp-danger-hov:  #7F1D1D;
+    --sp-bg-canvas:   #F8FAFC;
+}
+
+body {
+    background-color: var(--sp-bg-canvas);
+    color: var(--sp-dark-navy);
+}
+
+/* 1. Navbar & Header Gelap */
+.navbar-siperpus,
+.bg-dark-navy {
+    background-color: var(--sp-dark-navy) !important;
+}
+
+/* 2. Primary (Royal Navy Blue - #1F3E6E) */
+.bg-primary { background-color: var(--sp-primary) !important; }
+.text-primary { color: var(--sp-primary) !important; }
+.border-primary { border-color: var(--sp-primary) !important; }
+
+.btn-primary {
+    background-color: var(--sp-primary);
+    border-color: var(--sp-primary);
+    color: #FFFFFF;
+}
+.btn-primary:hover, .btn-primary:focus, .btn-primary:active {
+    background-color: var(--sp-primary-hov) !important;
+    border-color: var(--sp-primary-hov) !important;
+}
+.btn-outline-primary {
+    color: var(--sp-primary);
+    border-color: var(--sp-primary);
+}
+.btn-outline-primary:hover {
+    background-color: var(--sp-primary);
+    color: #FFFFFF;
+}
+
+/* 3. Success / Positif (Deep Teal - #156B66) */
+.bg-success { background-color: var(--sp-teal) !important; }
+.text-success { color: var(--sp-teal) !important; }
+
+.btn-success {
+    background-color: var(--sp-teal);
+    border-color: var(--sp-teal);
+    color: #FFFFFF;
+}
+.btn-success:hover, .btn-success:focus, .btn-success:active {
+    background-color: var(--sp-teal-hov) !important;
+    border-color: var(--sp-teal-hov) !important;
+}
+.btn-outline-success {
+    color: var(--sp-teal);
+    border-color: var(--sp-teal);
+}
+.btn-outline-success:hover {
+    background-color: var(--sp-teal);
+    color: #FFFFFF;
+}
+
+/* 4. Secondary / Netral (Slate Grey - #5E6D82) */
+.bg-secondary { background-color: var(--sp-slate) !important; }
+.btn-secondary {
+    background-color: var(--sp-slate);
+    border-color: var(--sp-slate);
+    color: #FFFFFF;
+}
+.btn-secondary:hover {
+    background-color: var(--sp-slate-hov) !important;
+    border-color: var(--sp-slate-hov) !important;
+}
+
+/* 5. Warning / Edit (Burnt Amber - #C97009) */
+.bg-warning {
+    background-color: var(--sp-amber) !important;
+    color: #FFFFFF !important;
+}
+.btn-warning {
+    background-color: var(--sp-amber);
+    border-color: var(--sp-amber);
+    color: #FFFFFF;
+}
+.btn-warning:hover {
+    background-color: var(--sp-amber-hov) !important;
+    border-color: var(--sp-amber-hov) !important;
+    color: #FFFFFF;
+}
+.btn-outline-warning {
+    color: var(--sp-amber);
+    border-color: var(--sp-amber);
+}
+.btn-outline-warning:hover {
+    background-color: var(--sp-amber);
+    color: #FFFFFF;
+}
+
+/* 6. Danger / Aksi Negatif (Deep Crimson - #9B1C1C) */
+.bg-danger { background-color: var(--sp-danger) !important; }
+.text-danger { color: var(--sp-danger) !important; }
+
+.btn-danger {
+    background-color: var(--sp-danger);
+    border-color: var(--sp-danger);
+    color: #FFFFFF;
+}
+.btn-danger:hover, .btn-danger:focus, .btn-danger:active {
+    background-color: var(--sp-danger-hov) !important;
+    border-color: var(--sp-danger-hov) !important;
+}
+.btn-outline-danger {
+    color: var(--sp-danger);
+    border-color: var(--sp-danger);
+}
+.btn-outline-danger:hover {
+    background-color: var(--sp-danger);
+    color: #FFFFFF;
+}
+
+/* 7. Pagination & Card Polish */
+.page-item.active .page-link {
+    background-color: var(--sp-primary);
+    border-color: var(--sp-primary);
+}
+.page-link {
+    color: var(--sp-primary);
+}

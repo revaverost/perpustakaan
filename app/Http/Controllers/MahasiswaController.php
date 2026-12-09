@@ -8,10 +8,24 @@ use Illuminate\Validation\Rule;
 
 class MahasiswaController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $mahasiswa = Mahasiswa::latest('nim')->paginate(10);
-        return view('mahasiswa.index', compact('mahasiswa'));
+        $search = trim((string) $request->query('search', ''));
+
+        $mahasiswa = Mahasiswa::when($search !== '', function ($query) use ($search) {
+                $query->where(function ($q) use ($search) {
+                    $q->where('nim', 'like', "%{$search}%")
+                    ->orWhere('nama', 'like', "%{$search}%")
+                    ->orWhere('jurusan', 'like', "%{$search}%")
+                    ->orWhere('email', 'like', "%{$search}%");
+                });
+            })
+            ->orderBy('created_at', 'desc')
+            ->orderBy('nim', 'desc')
+            ->paginate(10)
+            ->withQueryString();
+
+        return view('mahasiswa.index', compact('mahasiswa', 'search'));
     }
 
     public function create()

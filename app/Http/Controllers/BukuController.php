@@ -8,10 +8,24 @@ use Illuminate\Http\Request;
 
 class BukuController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $buku = Buku::latest('kode_buku')->paginate(10);
-        return view('buku.index', compact('buku'));
+        $search = trim((string) $request->query('search', ''));
+
+        $buku = Buku::when($search !== '', function ($query) use ($search) {
+                $query->where(function ($q) use ($search) {
+                    $q->where('kode_buku', 'like', "%{$search}%")
+                    ->orWhere('judul', 'like', "%{$search}%")
+                    ->orWhere('pengarang', 'like', "%{$search}%")
+                    ->orWhere('penerbit', 'like', "%{$search}%");
+                });
+            })
+            ->orderBy('created_at', 'desc')
+            ->orderBy('kode_buku', 'desc')
+            ->paginate(10)
+            ->withQueryString();
+
+        return view('buku.index', compact('buku', 'search'));
     }
 
     public function create()

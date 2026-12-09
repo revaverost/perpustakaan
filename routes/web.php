@@ -12,13 +12,7 @@ use App\Http\Controllers\PengembalianController;
 use App\Http\Controllers\DendaController;
 use App\Http\Controllers\ProfileController;
 
-/*
-|--------------------------------------------------------------------------
-| Web Routes - SIPERPUS
-|--------------------------------------------------------------------------
-*/
 
-// Redirect Halaman Utama (/) ke Login
 Route::get('/', function () {
     return redirect()->route('login');
 });
@@ -72,8 +66,9 @@ Route::middleware(['auth'])->group(function () {
     // TRANSAKSI: PEMINJAMAN BUKU
     // =====================================================================
     // 1. Route spesifik (create, store, edit, update, destroy) harus di ATAS wildcard {peminjaman}
+    // 1. Route operasional peminjaman (Khusus Pustakawan)
     Route::resource('peminjaman', PeminjamanController::class)
-        ->only(['create', 'store'])
+        ->only(['create', 'store', 'destroy'])
         ->middleware('role:Pustakawan');
 
     Route::post('peminjaman/{id}/perpanjang', [PeminjamanController::class, 'perpanjang'])
@@ -84,13 +79,13 @@ Route::middleware(['auth'])->group(function () {
     Route::resource('peminjaman', PeminjamanController::class)->only(['index', 'show']);
     Route::get('peminjaman-export/pdf', [PeminjamanController::class, 'exportPdf'])->name('peminjaman.export.pdf');
     Route::get('peminjaman-export/csv', [PeminjamanController::class, 'exportCsv'])->name('peminjaman.export.csv');
-
     // =====================================================================
     // TRANSAKSI: PENGEMBALIAN BUKU
     // =====================================================================
-    Route::middleware(['role:Pustakawan'])->group(function () {
+   Route::middleware(['role:Pustakawan'])->group(function () {
         Route::get('pengembalian/create/{id_peminjaman}', [PengembalianController::class, 'create'])->name('pengembalian.create');
         Route::post('pengembalian', [PengembalianController::class, 'store'])->name('pengembalian.store');
+        Route::delete('pengembalian/{id}', [PengembalianController::class, 'destroy'])->name('pengembalian.destroy');
         Route::get('pengembalian-export/pdf', [PengembalianController::class, 'exportPdf'])->name('pengembalian.export.pdf');
         Route::get('pengembalian-export/csv', [PengembalianController::class, 'exportCsv'])->name('pengembalian.export.csv');
     });

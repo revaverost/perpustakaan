@@ -289,4 +289,46 @@ class PengembalianController extends Controller
 
         return response()->stream($callback, 200, $headers);
     }
+
+
+    public function destroy($id)
+    {
+        $pengembalian = Pengembalian::with(['peminjaman.detailPeminjaman', 'denda'])->findOrFail($id);
+
+        // Opsional: Cegah penghapusan jika denda sudah dibayar lunas
+        if ($pengembalian->denda && $pengembalian->denda->status_bayar === 'Lunas') {
+            return back()->with('error', 'Data pengembalian tidak dapat dihapus karena denda sudah berstatus Lunas.');
+        }
+
+        DB::transaction(function () use ($pengembalian) {
+            $peminjaman = $pengembalian->peminjaman;
+
+            // 1. Cari jumlah buku yang dipinjam pada detail peminjaman untuk kode_buku tersebut
+            $detail = $peminjaman->detailPeminjaman
+                ->where('kode_buku', $pengembalian->kode_buku)
+                ->first();
+            $jumlah = $detail ? $detail->jumlah : 1;
+
+            // 2. Kurangi kembali stok buku (hanya jika saat dikembalikan kondisi buku bukan 'Hilang')
+            if ($pengembalian->kondisi !== 'Hilang') {
+                Buku::where('kode_buku', $pengembalian->kode_buku)->decrement('stok', $jumlah);
+            }
+
+            // 3. Hapus data denda terkait jika ada
+            if ($pengembalian->denda) {
+                $pengembalian->denda->delete();
+            }
+
+            // 4. Hapus catatan pengembalian
+            $pengembalian->delete();
+
+            // 5. Kembalikan status transaksi induk peminjaman menjadi 'Dipinjam'
+            if ($peminjaman) {
+                $peminjaman->update(['status' => 'Dipinjam']);
+            }
+        });
+
+        return redirect()->route('pengembalian.index')
+            ->with('success', 'Data pengembalian berhasil dihapus dan transaksi dikembalikan ke daftar Peminjaman.');
+    }
 }

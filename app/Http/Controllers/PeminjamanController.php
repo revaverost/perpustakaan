@@ -198,4 +198,27 @@ class PeminjamanController extends Controller
 
         return back()->with('success', 'Masa peminjaman diperpanjang 7 hari. Total diperpanjang: ' . $peminjaman->jumlah_perpanjang . 'x.');
     }
+
+    public function destroy($id)
+    {
+        $peminjaman = Peminjaman::with(['detailPeminjaman', 'pengembalian'])->findOrFail($id);
+
+        // Cegah penghapusan jika sudah ada riwayat pengembalian/denda agar data keuangan tetap valid
+        if ($peminjaman->pengembalian->isNotEmpty()) {
+            return back()->with('error', 'Transaksi tidak dapat dihapus karena sudah memiliki riwayat pengembalian.');
+        }
+
+        DB::transaction(function () use ($peminjaman) {
+            // Kembalikan stok buku yang sedang dipinjam
+            foreach ($peminjaman->detailPeminjaman as $detail) {
+                Buku::where('kode_buku', $detail->kode_buku)->increment('stok', $detail->jumlah);
+            }
+
+            // Hapus detail peminjaman lalu hapus data induk peminjaman
+            $peminjaman->detailPeminjaman()->delete();
+            $peminjaman->delete();
+        });
+
+        return redirect()->route('peminjaman.index')->with('success', 'Transaksi peminjaman berhasil dihapus dan stok buku telah dikembalikan.');
+    }
 }
