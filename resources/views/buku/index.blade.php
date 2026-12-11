@@ -104,13 +104,25 @@
                                 <a href="{{ route('buku.edit', $b->kode_buku) }}" class="btn btn-sm me-1 text-white" style="background-color: #C97009;">
                                     <i class="bi bi-pencil"></i> Edit
                                 </a>
-                                <form action="{{ route('buku.destroy', $b->kode_buku) }}" method="POST" class="d-inline form-hapus" data-pesan="Yakin ingin menghapus buku ini?">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" class="btn btn-sm text-white" style="background-color: #9B1C1C;">
-                                        <i class="bi bi-trash"></i> Hapus
+
+                                @php
+                                    $bukuTerpakai = ($b->detail_peminjaman_count ?? 0) > 0 || ($b->pengembalian_count ?? 0) > 0;
+                                @endphp
+
+                                @if($bukuTerpakai)
+                                    <button type="button" class="btn btn-sm text-white opacity-50" style="background-color: #5E6D82; cursor: not-allowed;"
+                                            title="Buku tercatat dalam riwayat transaksi peminjaman/pengembalian" disabled>
+                                        <i class="bi bi-lock-fill"></i> Hapus
                                     </button>
-                                </form>
+                                @else
+                                    <form action="{{ route('buku.destroy', $b->kode_buku) }}" method="POST" class="d-inline form-hapus" data-pesan="Yakin ingin menghapus buku {{ $b->judul }}?">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="btn btn-sm text-white" style="background-color: #9B1C1C;">
+                                            <i class="bi bi-trash"></i> Hapus
+                                        </button>
+                                    </form>
+                                @endif
                             </td>
                         </tr>
                     @empty

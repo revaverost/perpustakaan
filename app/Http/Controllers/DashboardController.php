@@ -7,6 +7,7 @@ use App\Models\Mahasiswa;
 use App\Models\Peminjaman;
 use App\Models\Denda;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\Cache;
 
 class DashboardController extends Controller
 {
@@ -16,6 +17,14 @@ class DashboardController extends Controller
         $totalMahasiswa = Mahasiswa::where('status_aktif', true)->count();
         $peminjamanAktif = Peminjaman::where('status', 'Dipinjam')->count();
         $totalDenda = Denda::sum('jumlah_denda');
+
+        // Statistik email terkirim & target reminder H-1 (tanpa tabel database baru)
+        $totalEmailTerkirim = (int) Cache::get('siperpus_total_email', 0);
+        $emailHariIni = (int) Cache::get('siperpus_email_' . now()->toDateString(), 0);
+        $riwayatEmail = Cache::get('siperpus_riwayat_email', []);
+        $jumlahTenggatBesok = Peminjaman::where('status', 'Dipinjam')
+            ->whereDate('tgl_tenggat', Carbon::tomorrow()->toDateString())
+            ->count();
 
         $startDate = Carbon::today()->subDays(6);
         $loanTrend = Peminjaman::query()
@@ -35,6 +44,18 @@ class DashboardController extends Controller
         $activities = Peminjaman::with(['mahasiswa', 'detailPeminjaman.buku'])
             ->latest('tgl_pinjam')->latest('id_peminjaman')->take(10)->get();
 
-        return view('dashboard', compact('totalBuku', 'totalMahasiswa', 'peminjamanAktif', 'totalDenda', 'trendLabels', 'trendValues', 'activities'));
+        return view('dashboard', compact(
+            'totalBuku',
+            'totalMahasiswa',
+            'peminjamanAktif',
+            'totalDenda',
+            'totalEmailTerkirim',
+            'emailHariIni',
+            'riwayatEmail',
+            'jumlahTenggatBesok',
+            'trendLabels',
+            'trendValues',
+            'activities'
+        ));
     }
 }

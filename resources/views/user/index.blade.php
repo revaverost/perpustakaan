@@ -51,13 +51,26 @@
                                 <a href="{{ route('user.edit', $u->nip) }}" class="btn btn-sm me-1 text-white" style="background-color: #C97009;">
                                     <i class="bi bi-pencil"></i> Edit
                                 </a>
-                                <form action="{{ route('user.destroy', $u->nip) }}" method="POST" class="d-inline form-hapus" data-pesan="Yakin ingin menghapus petugas ini?">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" class="btn btn-sm text-white" style="background-color: #9B1C1C;">
-                                        <i class="bi bi-trash"></i> Hapus
+
+                                @php
+                                    $punyaTransaksi = ($u->peminjaman_count ?? 0) > 0 || ($u->pengembalian_count ?? 0) > 0;
+                                    $akunSendiri = $u->nip === Auth::user()->nip;
+                                @endphp
+
+                                @if($punyaTransaksi || $akunSendiri)
+                                    <button type="button" class="btn btn-sm text-white opacity-50" style="background-color: #5E6D82; cursor: not-allowed;"
+                                            title="{{ $akunSendiri ? 'Akun sedang digunakan' : 'Petugas memiliki riwayat transaksi' }}" disabled>
+                                        <i class="bi bi-lock-fill"></i> Hapus
                                     </button>
-                                </form>
+                                @else
+                                    <form action="{{ route('user.destroy', $u->nip) }}" method="POST" class="d-inline form-hapus" data-pesan="Yakin ingin menghapus petugas {{ $u->nama }}?">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="btn btn-sm text-white" style="background-color: #9B1C1C;">
+                                            <i class="bi bi-trash"></i> Hapus
+                                        </button>
+                                    </form>
+                                @endif
                             </td>
                         </tr>
                     @empty

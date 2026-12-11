@@ -3,7 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Models\Peminjaman;
+use App\Models\Pengembalian;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
 
@@ -11,7 +14,10 @@ class UserController extends Controller
 {
     public function index()
     {
-        $users = User::latest('nip')->paginate(10);
+        $users = User::withCount(['peminjaman', 'pengembalian'])
+            ->latest('nip')
+            ->paginate(10);
+
         return view('user.index', compact('users'));
     }
 
@@ -76,7 +82,23 @@ class UserController extends Controller
 
     public function destroy(User $user)
     {
+        // 1. Cegah menghapus akun sendiri yang sedang login
+        if ($user->nip === Auth::user()->nip) {
+            return redirect()->route('user.index')
+                ->with('error', 'Anda tidak dapat menghapus akun Anda sendiri yang sedang digunakan.');
+        }
+
+        // 2. Cek apakah NIP petugas sudah tercatat pada tabel peminjaman atau pengembalian
+        $dipakaiPeminjaman = Peminjaman::where('nip', $user->nip)->exists();
+        $dipakaiPengembalian = Pengembalian::where('nip', $user->nip)->exists();
+
+        if ($dipakaiPeminjaman || $dipakaiPengembalian) {
+            return redirect()->route('user.index')
+                ->with('error', "Petugas {$user->nama} tidak dapat dihapus karena sudah memiliki riwayat transaksi peminjaman/pengembalian.");
+        }
+
         $user->delete();
+
         return redirect()->route('user.index')->with('success', 'User petugas berhasil dihapus.');
     }
 }

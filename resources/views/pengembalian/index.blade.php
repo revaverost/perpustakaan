@@ -16,6 +16,28 @@
     </div>
 </div>
 
+{{-- FORM FILTER TANGGAL PENGEMBALIAN --}}
+<form method="GET" action="{{ route('pengembalian.index') }}" class="card border-0 shadow-sm mb-3">
+    <div class="card-body row g-2 align-items-end bg-white">
+        <div class="col-md-4">
+            <label class="form-label small fw-bold" style="color: #111E36;">Tanggal mulai</label>
+            <input type="date" name="tanggal_mulai" value="{{ request('tanggal_mulai') }}" class="form-control">
+        </div>
+        <div class="col-md-4">
+            <label class="form-label small fw-bold" style="color: #111E36;">Tanggal akhir</label>
+            <input type="date" name="tanggal_akhir" value="{{ request('tanggal_akhir') }}" class="form-control">
+        </div>
+        <div class="col-md-4 d-flex gap-2">
+            <button type="submit" class="btn text-white fw-semibold px-3" style="background-color: #1F3E6E;">
+                <i class="bi bi-filter me-1"></i> Filter
+            </button>
+            <a href="{{ route('pengembalian.index') }}" class="btn text-white px-3" style="background-color: #5E6D82;">
+                Reset
+            </a>
+        </div>
+    </div>
+</form>
+
 <div class="card border-0 shadow-sm overflow-hidden" style="border-top: 3px solid #156B66 !important;">
     <div class="card-body p-0 bg-white">
         <div class="table-responsive">

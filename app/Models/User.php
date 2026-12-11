@@ -31,4 +31,14 @@ class User extends Authenticatable
     {
         return $this->hasMany(LoginOtp::class, 'nip', 'nip');
     }
+
+    public function peminjaman()
+    {
+        return $this->hasMany(Peminjaman::class, 'nip', 'nip');
+    }
+
+    public function pengembalian()
+    {
+        return $this->hasMany(Pengembalian::class, 'nip', 'nip');
+    }
 }

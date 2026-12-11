@@ -76,7 +76,7 @@ class LoginOtpController extends Controller
         $request->session()->regenerate();
         $this->forgetSession($request);
 
-        return redirect()->route('peminjaman.index')
+        return redirect()->route('dashboard')
             ->with('success', 'Selamat datang, ' . $user->nama . '!');
     }
 

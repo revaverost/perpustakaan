@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Mahasiswa;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use App\Models\Peminjaman;
 
 class MahasiswaController extends Controller
 {
@@ -12,7 +13,8 @@ class MahasiswaController extends Controller
     {
         $search = trim((string) $request->query('search', ''));
 
-        $mahasiswa = Mahasiswa::when($search !== '', function ($query) use ($search) {
+        $mahasiswa = Mahasiswa::withCount('peminjaman')
+            ->when($search !== '', function ($query) use ($search) {
                 $query->where(function ($q) use ($search) {
                     $q->where('nim', 'like', "%{$search}%")
                     ->orWhere('nama', 'like', "%{$search}%")
@@ -76,7 +78,14 @@ class MahasiswaController extends Controller
 
     public function destroy(Mahasiswa $mahasiswa)
     {
+        if (Peminjaman::where('nim', $mahasiswa->nim)->exists()) {
+            return redirect()->route('mahasiswa.index')
+                ->with('error', "Mahasiswa {$mahasiswa->nama} ({$mahasiswa->nim}) tidak dapat dihapus karena sudah memiliki riwayat peminjaman.");
+        }
+
         $mahasiswa->delete();
-        return redirect()->route('mahasiswa.index')->with('success', 'Data mahasiswa berhasil dihapus.');
+
+        return redirect()->route('mahasiswa.index')
+            ->with('success', 'Data mahasiswa berhasil dihapus.');
     }
 }

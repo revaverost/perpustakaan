@@ -12,12 +12,13 @@ class BukuController extends Controller
     {
         $search = trim((string) $request->query('search', ''));
 
-        $buku = Buku::when($search !== '', function ($query) use ($search) {
+        $buku = Buku::withCount(['detailPeminjaman', 'pengembalian'])
+            ->when($search !== '', function ($query) use ($search) {
                 $query->where(function ($q) use ($search) {
                     $q->where('kode_buku', 'like', "%{$search}%")
-                    ->orWhere('judul', 'like', "%{$search}%")
-                    ->orWhere('pengarang', 'like', "%{$search}%")
-                    ->orWhere('penerbit', 'like', "%{$search}%");
+                      ->orWhere('judul', 'like', "%{$search}%")
+                      ->orWhere('pengarang', 'like', "%{$search}%")
+                      ->orWhere('penerbit', 'like', "%{$search}%");
                 });
             })
             ->orderBy('created_at', 'desc')

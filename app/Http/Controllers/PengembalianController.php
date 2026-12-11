@@ -21,20 +21,22 @@ class PengembalianController extends Controller
     /**
      * Menampilkan daftar riwayat pengembalian buku
      */
-    public function index()
+    public function index(Request $request)
     {
-        $pengembalian = Pengembalian::with([
-            'peminjaman.mahasiswa',
-            'user',
-            'buku',
-            'denda'
-        ])
-            ->latest('id_pengembalian')
-            ->paginate(10);
+        $pengembalian = Pengembalian::with(['peminjaman.mahasiswa', 'buku', 'user', 'denda'])
+            ->when($request->filled('tanggal_mulai'), function ($query) use ($request) {
+                $query->whereDate('tgl_kembali', '>=', $request->tanggal_mulai);
+            })
+            ->when($request->filled('tanggal_akhir'), function ($query) use ($request) {
+                $query->whereDate('tgl_kembali', '<=', $request->tanggal_akhir);
+            })
+            ->orderBy('tgl_kembali', 'desc')
+            ->orderBy('id_pengembalian', 'desc')
+            ->paginate(10)
+            ->withQueryString();
 
         return view('pengembalian.index', compact('pengembalian'));
     }
-
     /**
      * Menampilkan form proses pengembalian berdasarkan ID Peminjaman
      */

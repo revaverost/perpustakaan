@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Auth;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\LoginOtpController;
 use App\Http\Controllers\DashboardController;
@@ -12,9 +13,8 @@ use App\Http\Controllers\PengembalianController;
 use App\Http\Controllers\DendaController;
 use App\Http\Controllers\ProfileController;
 
-
 Route::get('/', function () {
-    return redirect()->route('login');
+    return Auth::check() ? redirect()->route('dashboard') : redirect()->route('login');
 });
 
 // =========================================================================
@@ -65,32 +65,36 @@ Route::middleware(['auth'])->group(function () {
     // =====================================================================
     // TRANSAKSI: PEMINJAMAN BUKU
     // =====================================================================
-    // 1. Route spesifik (create, store, edit, update, destroy) harus di ATAS wildcard {peminjaman}
-    // 1. Route operasional peminjaman (Khusus Pustakawan)
-    Route::resource('peminjaman', PeminjamanController::class)
-        ->only(['create', 'store', 'destroy'])
-        ->middleware('role:Pustakawan');
+    // 1. Route operasional peminjaman (Khusus Pustakawan) — wajib di ATAS wildcard {peminjaman}
+    Route::post('peminjaman/kirim-reminder-h1', [PeminjamanController::class, 'kirimReminderH1'])
+        ->middleware('role:Pustakawan')
+        ->name('peminjaman.reminder.h1');
 
     Route::post('peminjaman/{id}/perpanjang', [PeminjamanController::class, 'perpanjang'])
         ->middleware('role:Pustakawan')
         ->name('peminjaman.perpanjang');
 
+    Route::resource('peminjaman', PeminjamanController::class)
+        ->only(['create', 'store', 'destroy'])
+        ->middleware('role:Pustakawan');
+
     // 2. Route monitoring & cetak laporan (Admin & Pustakawan)
     Route::resource('peminjaman', PeminjamanController::class)->only(['index', 'show']);
     Route::get('peminjaman-export/pdf', [PeminjamanController::class, 'exportPdf'])->name('peminjaman.export.pdf');
     Route::get('peminjaman-export/csv', [PeminjamanController::class, 'exportCsv'])->name('peminjaman.export.csv');
+
     // =====================================================================
     // TRANSAKSI: PENGEMBALIAN BUKU
     // =====================================================================
-   Route::middleware(['role:Pustakawan'])->group(function () {
+    Route::middleware(['role:Pustakawan'])->group(function () {
         Route::get('pengembalian/create/{id_peminjaman}', [PengembalianController::class, 'create'])->name('pengembalian.create');
         Route::post('pengembalian', [PengembalianController::class, 'store'])->name('pengembalian.store');
         Route::delete('pengembalian/{id}', [PengembalianController::class, 'destroy'])->name('pengembalian.destroy');
-        Route::get('pengembalian-export/pdf', [PengembalianController::class, 'exportPdf'])->name('pengembalian.export.pdf');
-        Route::get('pengembalian-export/csv', [PengembalianController::class, 'exportCsv'])->name('pengembalian.export.csv');
     });
 
     Route::resource('pengembalian', PengembalianController::class)->only(['index', 'show']);
+    Route::get('pengembalian-export/pdf', [PengembalianController::class, 'exportPdf'])->name('pengembalian.export.pdf');
+    Route::get('pengembalian-export/csv', [PengembalianController::class, 'exportCsv'])->name('pengembalian.export.csv');
 
     // =====================================================================
     // TRANSAKSI: DENDA & PELUNASAN

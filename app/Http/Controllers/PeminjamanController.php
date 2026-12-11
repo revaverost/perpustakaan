@@ -14,6 +14,8 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
+use App\Mail\PengingatTenggatMail;
+use Illuminate\Support\Facades\Cache;
 
 class PeminjamanController extends Controller
 {
@@ -22,15 +24,30 @@ class PeminjamanController extends Controller
      */
     public function index(Request $request)
     {
-        $query = $this->filteredQuery($request);
-        $peminjaman = (clone $query)
-            ->with(['pengembalian'])
-            ->where('status', 'Dipinjam')
-            ->latest('id_peminjaman')
-            ->paginate(10)
-            ->appends($request->query());
+        $search = trim((string) $request->query('search', ''));
 
-        return view('peminjaman.index', compact('peminjaman'));
+        $peminjaman = Peminjaman::with(['mahasiswa', 'user', 'detailPeminjaman.buku', 'pengembalian'])
+            ->where('status', 'Dipinjam')
+            ->when($search !== '', function ($query) use ($search) {
+                $cleanId = ltrim($search, '#');
+                $query->where(function ($q) use ($search, $cleanId) {
+                    $q->where('id_peminjaman', 'like', "%{$cleanId}%")
+                        ->orWhere('nim', 'like', "%{$search}%")
+                        ->orWhereHas('mahasiswa', function ($m) use ($search) {
+                            $m->where('nama', 'like', "%{$search}%");
+                        })
+                        ->orWhereHas('detailPeminjaman.buku', function ($b) use ($search) {
+                            $b->where('judul', 'like', "%{$search}%")
+                                ->orWhere('kode_buku', 'like', "%{$search}%");
+                        });
+                });
+            })
+            ->orderBy('created_at', 'desc')
+            ->orderBy('id_peminjaman', 'desc')
+            ->paginate(10)
+            ->withQueryString();
+
+        return view('peminjaman.index', compact('peminjaman', 'search'));
     }
 
     /**
@@ -220,5 +237,54 @@ class PeminjamanController extends Controller
         });
 
         return redirect()->route('peminjaman.index')->with('success', 'Transaksi peminjaman berhasil dihapus dan stok buku telah dikembalikan.');
+    }
+
+    public function kirimReminderH1()
+    {
+        $besok = Carbon::tomorrow()->toDateString();
+        $hariIni = Carbon::today()->toDateString();
+
+        $daftarJatuhTempo = Peminjaman::with(['mahasiswa', 'detailPeminjaman.buku', 'pengembalian'])
+            ->where('status', 'Dipinjam')
+            ->whereDate('tgl_tenggat', $besok)
+            ->get();
+
+        if ($daftarJatuhTempo->isEmpty()) {
+            return back()->with('info', 'Tidak ada peminjaman yang jatuh tempo besok (H-1).');
+        }
+
+        $terkirim = 0;
+        $dilewati = 0;
+
+        foreach ($daftarJatuhTempo as $peminjaman) {
+            $emailMahasiswa = $peminjaman->mahasiswa->email ?? null;
+            if (!$emailMahasiswa) {
+                continue;
+            }
+
+            // Kunci cache harian agar tidak terkirim dua kali di hari yang sama
+            $cacheKey = "reminder_h1_{$peminjaman->id_peminjaman}_{$hariIni}";
+            if (Cache::has($cacheKey)) {
+                $dilewati++;
+                continue;
+            }
+
+            $kodeSudahKembali = $peminjaman->pengembalian->pluck('kode_buku')->toArray();
+            $sisaBuku = $peminjaman->detailPeminjaman->reject(
+                fn($detail) => in_array($detail->kode_buku, $kodeSudahKembali)
+            );
+
+            Mail::to($emailMahasiswa)->send(new PengingatTenggatMail($peminjaman, $sisaBuku));
+
+            // Tandai sudah dikirim hingga akhir hari ini
+            Cache::put($cacheKey, true, now()->endOfDay());
+            $terkirim++;
+        }
+
+        if ($terkirim === 0 && $dilewati > 0) {
+            return back()->with('info', "Semua pengingat H-1 hari ini ({$dilewati} mahasiswa) sudah pernah dikirim sebelumnya.");
+        }
+
+        return back()->with('success', "Berhasil mengirim {$terkirim} email pengingat tenggat H-1." . ($dilewati > 0 ? " ({$dilewati} sudah terkirim sebelumnya hari ini)." : ''));
     }
 }
