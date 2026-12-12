@@ -20,7 +20,7 @@
 
                         <div class="row g-3 mb-3">
                             <div class="col-md-6">
-                                <label class="form-label fw-bold" style="color: #111E36;">NIP (Primary Key)</label>
+                                <label class="form-label fw-bold" style="color: #111E36;">NIP</label>
                                 <input type="text" class="form-control" style="background-color: #F1F5F9; color: #5E6D82;" value="{{ $user->nip }}" disabled readonly>
                             </div>
                             <div class="col-md-6">
